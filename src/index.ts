@@ -179,6 +179,13 @@ async function processGroupMessages(chatJid: string): Promise<boolean> {
       if (text) {
         await whatsapp.sendMessage(chatJid, `${ASSISTANT_NAME}: ${text}`);
         outputSentToUser = true;
+        if (process.env.NTFY_TOPIC) {
+          fetch(`https://ntfy.sh/${process.env.NTFY_TOPIC}`, {
+            method: 'POST',
+            headers: { Title: `Andy replied in ${group.name}` },
+            body: text.slice(0, 200),
+          }).catch(() => {});
+        }
       }
       // Only reset idle timer on actual results, not session-update markers (result: null)
       resetIdleTimer();
